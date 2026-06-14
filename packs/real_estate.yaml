@@ -1,0 +1,50 @@
+client: skyline-realty
+
+# Same engine, different business. Nothing in app/ changes - only this pack.
+# A real-estate brokerage qualifying inbound buyer leads from ads/WhatsApp.
+extraction_schema:
+  name:
+    type: string
+    required: true
+    match: title_line
+    description: "Prospect full name"
+  email:
+    type: string
+    match: email
+    description: "Prospect email"
+  phone:
+    type: string
+    required: true
+    match: phone
+    description: "Prospect phone number"
+  budget:
+    type: number
+    match: number
+    near: ["budget", "lakh", "crore", "$", "k", "price"]
+    description: "Stated budget (numeric)"
+  location:
+    type: string
+    match: keywords
+    options: [whitefield, indiranagar, koramangala, "hsr layout", marathahalli,
+              "electronic city", jayanagar, "bannerghatta road"]
+    description: "Preferred area/locality"
+  property_type:
+    type: string
+    match: keywords
+    options: [apartment, villa, plot, "independent house", studio, penthouse]
+    description: "Type of property wanted"
+  timeline:
+    type: string
+    match: keywords
+    options: [immediate, "this month", "3 months", "6 months", "next year", exploring]
+    description: "How soon they want to buy"
+
+confidence_threshold: 0.80
+
+qualification:
+  rules:
+    - if: "budget >= 10000000 and timeline == 'immediate'"
+      tag: HOT
+    - if: "budget >= 5000000"
+      tag: WARM
+    - default: COLD
