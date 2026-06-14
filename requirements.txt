@@ -1,0 +1,12 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pyyaml==6.0.2
+python-multipart==0.0.20
+simpleeval==1.0.3
+litellm==1.57.0
+pymupdf==1.25.1
+python-docx==1.1.2
+
+# --- dev / test ---
+pytest==8.3.4

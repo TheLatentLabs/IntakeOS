@@ -1,0 +1,57 @@
+client: acme-staffing
+
+# What we read out of every inbound message/attachment.
+#   type:     string | number | array
+#   required: counts toward the confidence score
+#   match:    OPTIONAL no-LLM fallback matcher (email|phone|title_line|keywords|number)
+#   options:  candidate values for the `keywords` matcher
+#   near:     anchor word(s) for the `number` matcher
+# When an LLM is configured it fills every field; `match` only powers the
+# zero-key fallback so the engine still works offline.
+extraction_schema:
+  name:
+    type: string
+    required: true
+    match: title_line
+    description: "Candidate full name"
+  email:
+    type: string
+    required: true
+    match: email
+    description: "Candidate email address"
+  phone:
+    type: string
+    match: phone
+    description: "Candidate phone number"
+  current_role:
+    type: string
+    description: "Current or most recent job title"
+  years_experience:
+    type: number
+    match: number
+    near: ["year", "yr"]
+    description: "Total years of professional experience"
+  skills:
+    type: array
+    match: keywords
+    options:
+      [java, python, javascript, typescript, go, rust, "c++", "c#",
+       "spring boot", spring, django, fastapi, flask, react, angular, vue,
+       node, aws, gcp, azure, docker, kubernetes, sql, postgres, mysql,
+       mongodb, redis, kafka, terraform]
+    description: "Technical/professional skills"
+  expected_salary:
+    type: string
+    description: "Expected salary if stated"
+
+# Below this overall confidence, the lead is held for human review.
+confidence_threshold: 0.85
+
+# First matching rule wins. Expressions use the extracted field names.
+qualification:
+  rules:
+    - if: "years_experience >= 5 and 'java' in skills"
+      tag: HOT
+    - if: "years_experience >= 2"
+      tag: WARM
+    - default: COLD
